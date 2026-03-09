@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATHDUEL · Élite Mental</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 30% 20%, #001f3f, #000814);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            font-family: 'Inter', 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Partículas flotantes en azul */
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(0, 150, 255, 0.15);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(100px) rotate(360deg); opacity: 0; }
+        }
+
+        .container {
+            max-width: 720px;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ===== PANTALLA DE INICIO ===== */
+        .splash-screen {
+            background: rgba(0, 20, 40, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 150, 255, 0.2);
+            border-radius: 48px;
+            padding: 48px 32px;
+            box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 150, 255, 0.2) inset;
+            text-align: center;
+            animation: fadeInUp 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(30px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .logo {
+            font-size: 80px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #4da8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            text-shadow: 0 0 30px rgba(0, 150, 255, 0.3);
+            letter-spacing: -2px;
+            animation: glowPulse 3s infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 15px rgba(0, 150, 255, 0.3)); }
+            50% { filter: drop-shadow(0 0 30px rgba(0, 150, 255, 0.6)); }
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 18px;
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            font-weight: 300;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin: 48px 0;
+        }
+
+        .feature-card {
+            background: rgba(0, 40, 80, 0.4);
+            border-radius: 24px;
+            padding: 24px 12px;
+            border: 1px solid rgba(0, 150, 255, 0.2);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(4px);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(0, 150, 255, 0.6);
+            background: rgba(0, 60, 120, 0.5);
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.7);
+        }
+
+        .feature-icon {
+            font-size: 36px;
+            margin-bottom: 16px;
+            display: inline-block;
+            animation: bounce 4s infinite;
+            color: #4da8ff;
+        }
+
+        .feature-card:nth-child(2) .feature-icon { animation-delay: 0.2s; }
+        .feature-card:nth-child(3) .feature-icon { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .feature-title {
+            color: white;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .feature-desc {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .play-button {
+            background: linear-gradient(135deg, #0077ff, #00a6ff);
+            border: none;
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            padding: 20px 60px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 15px 30px -8px rgba(0, 150, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            margin-top: 24px;
+        }
+
+        .play-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.7s;
+        }
+
+        .play-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px -5px #0077ff;
+        }
+
+        .play-button:hover::before {
+            left: 100%;
+        }
+
+        /* ===== PANEL DE ESTADÍSTICAS ===== */
+        .stats-panel {
+            background: rgba(0, 20, 40, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(0, 150, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 20px 30px -15px rgba(0,0,0,0.8);
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            0% { opacity: 0; transform: translateY(-30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .stats-left {
+            display: flex;
+            gap: 40px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            color: #fff;
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1;
+            text-shadow: 0 0 15px rgba(0,150,255,0.3);
+        }
+
+        .stat-value small {
+            font-size: 18px;
+            color: #888;
+        }
+
+        .score-badge {
+            background: linear-gradient(135deg, #00cc66, #00aa55);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 22px;
+            box-shadow: 0 8px 20px -5px #00cc66;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        /* ===== TIMER ===== */
+        .timer-section {
+            margin-bottom: 24px;
+            animation: slideDown 0.6s ease;
+        }
+
+        .timer-display {
+            background: rgba(0, 20, 40, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 150, 255, 0.2);
+            border-radius: 40px;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .timer-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0077ff, #00a6ff);
+            width: 100%;
+            transition: width 1s linear;
+        }
+
+        .timer-number {
+            color: #fff;
+            font-size: 60px;
+            font-weight: 700;
+            font-family: 'Inter', monospace;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(0,150,255,0.3);
+        }
+
+        .timer-number.warning {
+            color: #ffaa00;
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+
+        /* ===== TARJETA DE EJERCICIO ===== */
+        .exercise-card {
+            background: rgba(0, 20, 40, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 150, 255, 0.3);
+            border-radius: 48px;
+            padding: 48px;
+            margin-bottom: 24px;
+            box-shadow: 0 30px 40px -20px black, 0 0 0 1px rgba(0,150,255,0.2) inset;
+            animation: scaleIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes scaleIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .type-badge {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .type-tag {
+            background: linear-gradient(135deg, #002a5c, #001f3f);
+            color: #4da8ff;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            display: inline-block;
+            border: 1px solid rgba(0, 150, 255, 0.4);
+            box-shadow: 0 5px 15px -5px black;
+        }
+
+        .exercise-expression {
+            color: #fff;
+            font-size: 80px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+            word-break: break-word;
+            line-height: 1.2;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .input-area {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .input-area input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 150, 255, 0.3);
+            border-radius: 30px;
+            padding: 20px 28px;
+            color: #fff;
+            font-size: 22px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .input-area input:focus {
+            outline: none;
+            border-color: #0077ff;
+            background: rgba(0, 30, 60, 0.6);
+            box-shadow: 0 0 30px -10px #0077ff;
+        }
+
+        .input-area input:disabled {
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+
+        .input-area button {
+            background: linear-gradient(135deg, #0077ff, #00a6ff);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 0 48px;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-area button::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .input-area button:hover:not(:disabled) {
+            transform: scale(1.03);
+            box-shadow: 0 10px 25px -5px #0077ff;
+        }
+
+        .input-area button:hover:not(:disabled)::after {
+            opacity: 1;
+        }
+
+        .attempts-info {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 16px;
+            text-align: center;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== FEEDBACK ===== */
+        .feedback-area {
+            text-align: center;
+            min-height: 130px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        .feedback-symbol {
+            font-size: 150px;
+            font-weight: 700;
+            line-height: 1;
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: center;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0) rotate(-30deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0); }
+        }
+
+        .feedback-symbol.correct {
+            color: #00cc66;
+            filter: drop-shadow(0 0 30px #00cc66);
+        }
+
+        .feedback-symbol.incorrect {
+            color: #ff4444;
+            filter: drop-shadow(0 0 30px #ff4444);
+        }
+
+        /* ===== TICKET DE RESULTADOS ===== */
+        .ticket-summary {
+            background: #ffffff;
+            border-radius: 32px;
+            padding: 40px;
+            max-width: 480px;
+            margin: 0 auto;
+            box-shadow: 0 40px 70px -15px black;
+            position: relative;
+            animation: slideUp 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(50px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .ticket-summary::before,
+        .ticket-summary::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #000814;
+            border-radius: 50%;
+            top: 25px;
+        }
+
+        .ticket-summary::before {
+            left: -15px;
+        }
+
+        .ticket-summary::after {
+            right: -15px;
+        }
+
+        .ticket-header {
+            text-align: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 2px dashed #333;
+        }
+
+        .ticket-header h2 {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #001f3f, #0077ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .ticket-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .ticket-items {
+            margin-bottom: 32px;
+        }
+
+        .ticket-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .ticket-row.total {
+            font-weight: 800;
+            font-size: 22px;
+            border-top: 3px solid #333;
+            border-bottom: none;
+            padding-top: 20px;
+            margin-top: 12px;
+        }
+
+        .ticket-label {
+            font-weight: 500;
+        }
+
+        .ticket-value.correct {
+            color: #00cc66;
+            font-weight: 700;
+        }
+
+        .ticket-value.incorrect {
+            color: #ff4444;
+            font-weight: 700;
+        }
+
+        .ticket-footer {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 2px dashed #333;
+            color: #999;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .restart-button {
+            background: linear-gradient(135deg, #001f3f, #000814);
+            color: #4da8ff;
+            border: 2px solid #0077ff;
+            border-radius: 60px;
+            padding: 18px 36px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 28px;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .restart-button:hover {
+            background: #0077ff;
+            color: white;
+            transform: scale(1.02);
+            box-shadow: 0 15px 30px -10px #0077ff;
+        }
+
+        .hide {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Partículas flotantes -->
+    <div id="particles-container"></div>
+
+    <div class="container">
+        <!-- PANTALLA DE INICIO -->
+        <div id="splash-screen" class="splash-screen">
+            <div class="logo">MATHDUEL</div>
+            <div class="subtitle">ÉLITE MENTAL</div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <div class="feature-title">60 segundos</div>
+                    <div class="feature-desc">Tiempo límite por operación</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-title">2 intentos</div>
+                    <div class="feature-desc">Precisión quirúrgica</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <div class="feature-title">100 desafíos</div>
+                    <div class="feature-desc">Domínalos todos</div>
+                </div>
+            </div>
+
+            <div style="margin: 24px 0 32px; color: rgba(255,255,255,0.4); font-size: 18px;">
+                + − × ÷ √ ¼ ½ ¾
+            </div>
+
+            <button class="play-button" id="play-button">
+                COMENZAR
+            </button>
+
+            <div style="margin-top: 36px; color: rgba(255,255,255,0.2); font-size: 14px;">
+                regla de signos · fracciones · raíces · multiplicación con cero
+            </div>
+        </div>
+
+        <!-- ÁREA DE JUEGO (oculta inicialmente) -->
+        <div id="game-area" class="hide">
+            <div class="stats-panel">
+                <div class="stats-left">
+                    <div class="stat-item">
+                        <span class="stat-label">Ejercicio</span>
+                        <span class="stat-value" id="exercise-counter">0 <small>/100</small></span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Intentos</span>
+                        <span class="stat-value" id="attempts-counter">2</span>
+                    </div>
+                </div>
+                <div class="score-badge" id="score-display">0 pts</div>
+            </div>
+
+            <div class="timer-section">
+                <div class="timer-display">
+                    <div class="timer-number" id="timer">01:00</div>
+                    <div class="timer-progress" id="timer-progress" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <div class="exercise-card">
+                <div class="type-badge">
+                    <span class="type-tag" id="exercise-type">Cargando...</span>
+                </div>
+                <div class="exercise-expression" id="exercise-display">0 × 0</div>
+                
+                <div class="input-area">
+                    <input type="text" id="answer-input" placeholder="Escribe tu respuesta" autocomplete="off">
+                    <button id="submit-btn">Comprobar</button>
+                </div>
+                
+                <div class="attempts-info" id="attempts-message">2 intentos disponibles</div>
+            </div>
+
+            <div class="feedback-area" id="feedback-area">
+                <div class="feedback-symbol" id="feedback-symbol"></div>
+            </div>
+        </div>
+
+        <!-- TICKET DE RESULTADOS (oculto inicialmente) -->
+        <div id="summary-area" class="hide">
+            <div class="ticket-summary">
+                <div class="ticket-header">
+                    <h2>MATHDUEL</h2>
+                    <p>Ticket de resultados · 100 ejercicios</p>
+                </div>
+                <div class="ticket-items" id="ticket-content"></div>
+                <div class="ticket-footer">
+                    <p>“La excelencia no es un acto, es un hábito”</p>
+                </div>
+                <button class="restart-button" id="restart-btn">⚡ ENTRENAR DE NUEVO</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Crear partículas flotantes azules
+        function createParticles() {
+            const container = document.getElementById('particles-container');
+            for (let i = 0; i < 40; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.width = (Math.random() * 8 + 2) + 'px';
+                particle.style.height = particle.style.width;
+                container.appendChild(particle);
+            }
+        }
+
+        // Clase principal del juego
+        class MathDuel {
+            constructor() {
+                this.currentIndex = 0;
+                this.score = 0;
+                this.attempts = 2;
+                this.exercises = [];
+                this.history = [];
+                this.timerInterval = null;
+                this.timeLeft = 60;
+                this.currentExercise = null;
+                this.waitingForNext = false;
+                
+                this.generateAllExercises();
+                this.setupListeners();
+            }
+
+            // Iniciar el juego (llamado desde el botón)
+            startGame() {
+                document.getElementById('splash-screen').classList.add('hide');
+                document.getElementById('game-area').classList.remove('hide');
+                
+                this.updateStats();
+                this.startExercise();
+            }
+
+            generateAllExercises() {
+                const types = ['multiplication', 'signs', 'zero', 'fraction_mult', 'fraction_add', 'roots'];
+                for (let i = 0; i < 100; i++) {
+                    const type = types[Math.floor(Math.random() * types.length)];
+                    this.exercises.push(this.createExercise(type));
+                }
+            }
+
+            simplifyFraction(numerator, denominator) {
+                const gcd = (a, b) => b === 0 ? Math.abs(a) : gcd(b, a % b);
+                const divisor = gcd(numerator, denominator);
+                return [numerator / divisor, denominator / divisor];
+            }
+
+            formatAnswer(value) {
+                if (Array.isArray(value)) {
+                    let [num, den] = value;
+                    const [simpNum, simpDen] = this.simplifyFraction(num, den);
+                    return simpDen === 1 ? simpNum.toString() : `${simpNum}/${simpDen}`;
+                }
+                return value.toString();
+            }
+
+            createExercise(type) {
+                switch(type) {
+                    case 'multiplication': {
+                        const a = Math.floor(Math.random() * 12) + 1;
+                        const b = Math.floor(Math.random() * 12) + 1;
+                        return {
+                            text: `${a} × ${b}`,
+                            answer: (a * b).toString(),
+                            type: 'Multiplicación básica',
+                            category: 'multiplication'
+                        };
+                    }
+                    case 'signs': {
+                        const s1 = Math.random() > 0.5 ? 1 : -1;
+                        const s2 = Math.random() > 0.5 ? 1 : -1;
+                        const a = (Math.floor(Math.random() * 8) + 1) * s1;
+                        const b = (Math.floor(Math.random() * 8) + 1) * s2;
+                        return {
+                            text: `${a} × ${b}`,
+                            answer: (a * b).toString(),
+                            type: 'Regla de signos',
+                            category: 'signs'
+                        };
+                    }
+                    case 'zero': {
+                        const a = Math.floor(Math.random() * 20) - 10;
+                        return {
+                            text: `${a} × 0`,
+                            answer: '0',
+                            type: 'Multiplicación por cero',
+                            category: 'zero'
+                        };
+                    }
+                    case 'fraction_mult': {
+                        const f1 = [Math.floor(Math.random() * 6) + 1, Math.floor(Math.random() * 6) + 2];
+                        const f2 = [Math.floor(Math.random() * 6) + 1, Math.floor(Math.random() * 6) + 2];
+                        const resultNum = f1[0] * f2[0];
+                        const resultDen = f1[1] * f2[1];
+                        return {
+                            text: `${f1[0]}/${f1[1]} × ${f2[0]}/${f2[1]}`,
+                            answer: this.formatAnswer([resultNum, resultDen]),
+                            type: 'Multiplicación de fracciones',
+                            category: 'fraction_mult'
+                        };
+                    }
+                    case 'fraction_add': {
+                        const f1 = [Math.floor(Math.random() * 8) + 1, Math.floor(Math.random() * 6) + 2];
+                        const f2 = [Math.floor(Math.random() * 8) + 1, Math.floor(Math.random() * 6) + 2];
+                        const op = Math.random() > 0.5 ? '+' : '-';
+                        const commonDen = f1[1] * f2[1];
+                        const num1 = f1[0] * f2[1];
+                        const num2 = f2[0] * f1[1];
+                        const resultNum = op === '+' ? num1 + num2 : num1 - num2;
+                        return {
+                            text: `${f1[0]}/${f1[1]} ${op} ${f2[0]}/${f2[1]}`,
+                            answer: this.formatAnswer([resultNum, commonDen]),
+                            type: op === '+' ? 'Suma de fracciones' : 'Resta de fracciones',
+                            category: 'fraction_add'
+                        };
+                    }
+                    case 'roots': {
+                        const base = Math.floor(Math.random() * 10) + 1;
+                        return {
+                            text: `√${base * base}`,
+                            answer: base.toString(),
+                            type: 'Raíz cuadrada',
+                            category: 'roots'
+                        };
+                    }
+                    default:
+                        return this.createExercise('multiplication');
+                }
+            }
+
+            startExercise() {
+                if (this.currentIndex >= 100) {
+                    this.showTicketSummary();
+                    return;
+                }
+                
+                this.currentExercise = this.exercises[this.currentIndex];
+                this.waitingForNext = false;
+                
+                document.getElementById('exercise-display').textContent = this.currentExercise.text;
+                document.getElementById('exercise-type').textContent = this.currentExercise.type;
+                document.getElementById('answer-input').value = '';
+                document.getElementById('answer-input').disabled = false;
+                document.getElementById('submit-btn').disabled = false;
+                document.getElementById('feedback-symbol').textContent = '';
+                document.getElementById('feedback-symbol').className = 'feedback-symbol';
+                
+                this.attempts = 2;
+                this.updateAttemptsDisplay();
+                
+                this.timeLeft = 60;
+                this.updateTimerDisplay();
+                this.startTimer();
+            }
+
+            startTimer() {
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                
+                this.timerInterval = setInterval(() => {
+                    if (this.waitingForNext) return;
+                    
+                    this.timeLeft--;
+                    this.updateTimerDisplay();
+                    
+                    if (this.timeLeft <= 10) {
+                        document.querySelector('.timer-number').classList.add('warning');
+                    }
+                    
+                    if (this.timeLeft <= 0) {
+                        this.handleTimeout();
+                    }
+                }, 1000);
+            }
+
+            updateTimerDisplay() {
+                const mins = Math.floor(this.timeLeft / 60);
+                const secs = this.timeLeft % 60;
+                document.getElementById('timer').textContent = 
+                    `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                const progress = (this.timeLeft / 60) * 100;
+                document.getElementById('timer-progress').style.width = progress + '%';
+            }
+
+            handleTimeout() {
+                clearInterval(this.timerInterval);
+                this.showFeedback('✗', false);
+                this.history.push({ exercise: this.currentExercise, correct: false, attemptsUsed: 2 });
+                this.waitingForNext = true;
+                this.currentIndex++;
+                this.updateStats();
+                setTimeout(() => this.startExercise(), 1200);
+            }
+
+            compareAnswers(userAnswer, correctAnswer) {
+                userAnswer = userAnswer.trim();
+                if (userAnswer.includes('/') || correctAnswer.includes('/')) {
+                    try {
+                        let userNum, userDen;
+                        if (userAnswer.includes('/')) {
+                            [userNum, userDen] = userAnswer.split('/').map(n => parseInt(n));
+                        } else {
+                            userNum = parseInt(userAnswer);
+                            userDen = 1;
+                        }
+                        let correctNum, correctDen;
+                        if (correctAnswer.includes('/')) {
+                            [correctNum, correctDen] = correctAnswer.split('/').map(n => parseInt(n));
+                        } else {
+                            correctNum = parseInt(correctAnswer);
+                            correctDen = 1;
+                        }
+                        const [uNum, uDen] = this.simplifyFraction(userNum, userDen);
+                        const [cNum, cDen] = this.simplifyFraction(correctNum, correctDen);
+                        return uNum === cNum && uDen === cDen;
+                    } catch { return false; }
+                }
+                return userAnswer === correctAnswer;
+            }
+
+            checkAnswer() {
+                if (this.waitingForNext) return;
+                const userAnswer = document.getElementById('answer-input').value.trim();
+                if (!userAnswer) return;
+                const isCorrect = this.compareAnswers(userAnswer, this.currentExercise.answer);
+                if (isCorrect) this.handleCorrect();
+                else this.handleIncorrect();
+            }
+
+            handleCorrect() {
+                clearInterval(this.timerInterval);
+                this.showFeedback('✓', true);
+                const pointsEarned = this.attempts === 2 ? 1 : 0.5;
+                this.score += pointsEarned;
+                this.history.push({ exercise: this.currentExercise, correct: true, attemptsUsed: 2 - this.attempts + 1 });
+                this.waitingForNext = true;
+                this.currentIndex++;
+                this.updateStats();
+                setTimeout(() => this.startExercise(), 1200);
+            }
+
+            handleIncorrect() {
+                this.attempts--;
+                this.updateAttemptsDisplay();
+                if (this.attempts === 0) {
+                    clearInterval(this.timerInterval);
+                    this.showFeedback('✗', false);
+                    this.history.push({ exercise: this.currentExercise, correct: false, attemptsUsed: 2 });
+                    this.waitingForNext = true;
+                    this.currentIndex++;
+                    this.updateStats();
+                    setTimeout(() => this.startExercise(), 1200);
+                } else {
+                    document.getElementById('answer-input').value = '';
+                    document.getElementById('answer-input').focus();
+                }
+            }
+
+            showFeedback(symbol, isCorrect) {
+                const feedbackEl = document.getElementById('feedback-symbol');
+                feedbackEl.textContent = symbol;
+                feedbackEl.className = `feedback-symbol ${isCorrect ? 'correct' : 'incorrect'}`;
+            }
+
+            updateAttemptsDisplay() {
+                document.getElementById('attempts-counter').textContent = this.attempts;
+                let message = this.attempts === 2 ? '2 intentos disponibles' : 
+                              this.attempts === 1 ? '⚠️ Último intento' : '❌ Sin intentos';
+                document.getElementById('attempts-message').textContent = message;
+            }
+
+            updateStats() {
+                document.getElementById('exercise-counter').innerHTML = 
+                    `${this.currentIndex} <small>/100</small>`;
+                document.getElementById('score-display').textContent = 
+                    `${this.score.toFixed(1)} pts`;
+            }
+
+            showTicketSummary() {
+                document.getElementById('game-area').classList.add('hide');
+                document.getElementById('summary-area').classList.remove('hide');
+                
+                const correctos = this.history.filter(h => h.correct).length;
+                const incorrectos = this.history.filter(h => !h.correct).length;
+                const porcentaje = ((this.score / 100) * 100).toFixed(1);
+                
+               
